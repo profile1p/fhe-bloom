@@ -1,18 +1,30 @@
 import { Link, useLocation } from "react-router-dom";
-import { Sprout, Menu, X } from "lucide-react";
+import { Sprout, Menu, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useWallet } from "@/hooks/use-wallet";
+import { toast } from "sonner";
 
 export const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { account, connectWallet, isConnecting, isCorrectNetwork, error } = useWallet();
   
   const navItems = [
     { path: "/", label: "Home" },
     { path: "/mint", label: "Mint Plant" },
     { path: "/plants", label: "My Plants" },
   ];
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error, { id: "wallet-error" });
+    }
+  }, [error]);
+
+  const displayAccount =
+    account && account.length > 8 ? `${account.slice(0, 6)}...${account.slice(-4)}` : account;
 
   return (
     <nav className="sticky top-0 z-50 bg-card/80 backdrop-blur-lg border-b border-border shadow-sm">
@@ -42,9 +54,23 @@ export const Navbar = () => {
                 {item.label}
               </Link>
             ))}
-            <Button className="growth-gradient text-white hover:opacity-90 transition-opacity">
-              Connect Wallet
-            </Button>
+            <div className="flex flex-col items-end gap-1">
+              <Button
+                className="growth-gradient text-white hover:opacity-90 transition-opacity min-w-[160px]"
+                onClick={() => connectWallet()}
+                disabled={isConnecting}
+              >
+                {isConnecting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Sprout className="mr-2 h-4 w-4" />
+                )}
+                {displayAccount ?? "Connect Wallet"}
+              </Button>
+              {account && !isCorrectNetwork && (
+                <span className="text-xs text-destructive">Switch to Sepolia</span>
+              )}
+            </div>
           </div>
 
           {/* Mobile Menu Button */}
@@ -71,13 +97,30 @@ export const Navbar = () => {
                       ? "text-primary"
                       : "text-muted-foreground"
                   )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Button className="growth-gradient text-white w-full">
-                Connect Wallet
+              >
+                {item.label}
+              </Link>
+            ))}
+              <Button
+                className="growth-gradient text-white w-full"
+                onClick={() => {
+                  connectWallet();
+                  setMobileMenuOpen(false);
+                }}
+                disabled={isConnecting}
+              >
+                {isConnecting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Sprout className="mr-2 h-4 w-4" />
+                )}
+                {displayAccount ?? "Connect Wallet"}
               </Button>
+              {account && !isCorrectNetwork && (
+                <span className="text-xs text-destructive text-center">
+                  Switch wallet to Sepolia
+                </span>
+              )}
             </div>
           </div>
         )}

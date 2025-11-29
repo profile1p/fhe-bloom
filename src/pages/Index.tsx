@@ -2,8 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Sprout, Shield, Zap, Leaf } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useWallet } from "@/hooks/use-wallet";
 
 const Index = () => {
+  const { connectWallet, isConnecting, account } = useWallet();
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -26,9 +29,27 @@ const Index = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Button size="lg" className="growth-gradient text-white px-8 hover:opacity-90 transition-opacity hover-lift">
-                Connect Wallet to Start
-              </Button>
+              {account ? (
+                <Button
+                  size="lg"
+                  className="growth-gradient text-white px-8 hover:opacity-90 transition-opacity hover-lift"
+                  asChild
+                >
+                  <Link to="/plants">
+                    <Shield className="mr-2 h-5 w-5" />
+                    View My Plants
+                  </Link>
+                </Button>
+              ) : (
+                <Button
+                  size="lg"
+                  className="growth-gradient text-white px-8 hover:opacity-90 transition-opacity hover-lift"
+                  onClick={() => connectWallet()}
+                  disabled={isConnecting}
+                >
+                  {isConnecting ? "Connecting..." : "Connect Wallet to Start"}
+                </Button>
+              )}
               <Button size="lg" variant="outline" asChild className="hover-lift">
                 <Link to="/mint">
                   <Sprout className="mr-2 h-5 w-5" />
@@ -142,9 +163,24 @@ const Index = () => {
             <p className="text-lg text-muted-foreground">
               Connect your wallet to the Sepolia + FHEVM network and mint your first plant today.
             </p>
-            <Button size="lg" className="growth-gradient text-white px-8 hover:opacity-90 transition-opacity hover-lift">
-              Connect Wallet Now
-            </Button>
+            {account ? (
+              <Button
+                size="lg"
+                className="growth-gradient text-white px-8 hover:opacity-90 transition-opacity hover-lift"
+                asChild
+              >
+                <Link to="/plants">Open My Garden</Link>
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                className="growth-gradient text-white px-8 hover:opacity-90 transition-opacity hover-lift"
+                onClick={() => connectWallet()}
+                disabled={isConnecting}
+              >
+                {isConnecting ? "Connecting..." : "Connect Wallet Now"}
+              </Button>
+            )}
           </div>
         </div>
       </section>

@@ -4,60 +4,55 @@ import { Badge } from "@/components/ui/badge";
 import { Sprout, Sparkles, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
-const rarities = [
-  {
-    level: 1,
-    name: "Common",
-    description: "A humble seedling, perfect for beginners",
-    color: "bg-gray-500",
-    efficiency: "1x growth speed",
-  },
-  {
-    level: 2,
-    name: "Uncommon",
-    description: "A promising sprout with good potential",
-    color: "bg-green-500",
-    efficiency: "1.2x growth speed",
-  },
-  {
-    level: 3,
-    name: "Rare",
-    description: "A vibrant plant with enhanced growth",
-    color: "bg-blue-500",
-    efficiency: "1.5x growth speed",
-  },
-  {
-    level: 4,
-    name: "Epic",
-    description: "An extraordinary specimen with powerful growth",
-    color: "bg-purple-500",
-    efficiency: "2x growth speed",
-  },
-  {
-    level: 5,
-    name: "Legendary",
-    description: "The ultimate plant, unmatched in its majesty",
-    color: "bg-yellow-500",
-    efficiency: "3x growth speed",
-  },
-];
+import { getPlantsContract } from "@/lib/contract";
+import { useWallet } from "@/hooks/use-wallet";
+import { RARITY_LEVELS } from "@/lib/plants";
 
 const Mint = () => {
   const [selectedRarity, setSelectedRarity] = useState<number>(3);
   const [isMinting, setIsMinting] = useState(false);
+  const { requireWalletConnection } = useWallet();
 
   const handleMint = async () => {
     setIsMinting(true);
     
-    // Simulate minting process
     toast.loading("Preparing transaction...", { id: "mint" });
-    
-    setTimeout(() => {
-      toast.success("Plant minted successfully! Token ID: #123", { id: "mint" });
+    try {
+      const { provider } = await requireWalletConnection();
+      const signer = await provider.getSigner();
+      const contract = getPlantsContract(signer);
+
+      const tx = await contract.mintPlant(selectedRarity);
+      const receipt = await tx.wait();
+
+      let mintedTokenId: number | null = null;
+      for (const log of receipt?.logs ?? []) {
+        try {
+          const parsed = contract.interface.parseLog(log);
+          if (parsed && parsed.name === "PlantMinted") {
+            mintedTokenId = Number(parsed.args?.tokenId ?? null);
+            break;
+          }
+        } catch (err) {
+          console.warn("Failed to parse log", err);
+        }
+      }
+
+      toast.success(
+        mintedTokenId
+          ? `Plant minted successfully! Token ID: #${mintedTokenId}`
+          : "Plant minted successfully!",
+        { id: "mint" }
+      );
+    } catch (error) {
+      console.error(error);
+      toast.error("Mint failed. Please try again.", { id: "mint" });
+    } finally {
       setIsMinting(false);
-    }, 2000);
+    }
   };
+
+  const rarities = RARITY_LEVELS;
 
   return (
     <div className="min-h-screen py-12">
@@ -93,18 +88,18 @@ const Mint = () => {
                 >
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0">
-                      <div className={`p-3 rounded-xl ${rarity.color}/20`}>
-                        {rarity.level === 5 ? (
-                          <Star className={`h-8 w-8 ${rarity.color.replace('bg-', 'text-')}`} />
+                    <div className={`p-3 rounded-xl ${rarity.colorClass}/20`}>
+                      {rarity.level === 5 ? (
+                          <Star className={`h-8 w-8 ${rarity.colorClass.replace("bg-", "text-")}`} />
                         ) : (
-                          <Sprout className={`h-8 w-8 ${rarity.color.replace('bg-', 'text-')}`} />
+                          <Sprout className={`h-8 w-8 ${rarity.colorClass.replace("bg-", "text-")}`} />
                         )}
-                      </div>
                     </div>
+                  </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="text-xl font-bold">{rarity.name}</h3>
-                        <Badge className={rarity.color}>
+                        <Badge className={rarity.colorClass}>
                           Level {rarity.level}
                         </Badge>
                       </div>
@@ -142,8 +137,8 @@ const Mint = () => {
                 <div className="space-y-6 mb-8">
                   <div>
                     <div className="text-sm text-muted-foreground mb-2">Selected Rarity</div>
-                    <div className="flex items-center gap-2">
-                      <Badge className={rarities[selectedRarity - 1].color}>
+                  <div className="flex items-center gap-2">
+                      <Badge className={rarities[selectedRarity - 1].colorClass}>
                         {rarities[selectedRarity - 1].name}
                       </Badge>
                       <span className="text-sm">Level {selectedRarity}</span>

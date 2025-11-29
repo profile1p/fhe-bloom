@@ -9,25 +9,28 @@ import Mint from "./pages/Mint";
 import Plants from "./pages/Plants";
 import PlantDetail from "./pages/PlantDetail";
 import NotFound from "./pages/NotFound";
+import { WalletProvider } from "@/hooks/use-wallet";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/mint" element={<Mint />} />
-          <Route path="/plants" element={<Plants />} />
-          <Route path="/plant/:id" element={<PlantDetail />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <WalletProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/mint" element={<Mint />} />
+            <Route path="/plants" element={<Plants />} />
+            <Route path="/plant/:id" element={<PlantDetail />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </WalletProvider>
   </QueryClientProvider>
 );
 

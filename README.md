@@ -59,6 +59,30 @@ This project is built with:
 - React
 - shadcn-ui
 - Tailwind CSS
+- Hardhat (Solidity compilation + deployment)
+
+## Deploying the Plants contract (Sepolia + fhEVM 0.9)
+
+1. Copy `.env.example` to `.env` and fill in:
+   - `SEPOLIA_RPC_URL` – your Sepolia RPC endpoint.
+   - `PRIVATE_KEY` – deployer wallet (include `0x` prefix, keep it secret).
+   - `ETHERSCAN_API_KEY` – optional, only needed for contract verification.
+2. Compile contracts:
+   ```bash
+   npm run hardhat:compile
+   ```
+3. Deploy to Sepolia:
+   ```bash
+   npm run deploy:sepolia
+   ```
+   The script prints the deployed `Plants` address. Save this address and block height.
+4. Update the frontend environment:
+   ```bash
+   cp .env.example .env.local  # or edit your existing Vite env
+   # set VITE_CONTRACT_ADDRESS=<deployed address>
+   # optionally set VITE_DEPLOY_BLOCK=<deployment block number>
+   ```
+   Restart `npm run dev` (or rebuild) so the UI reads the new address and block.
 
 ## How can I deploy this project?
 
